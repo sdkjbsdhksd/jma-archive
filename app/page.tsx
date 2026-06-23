@@ -7,25 +7,50 @@ import { categories } from "../lib/categories"
 
 export default function Home(){
   const [latest,setLatest] = useState<any[]>([])
+  const [results,setResults] = useState<any[]>([])
+  const [query,setQuery] = useState("")
 
   useEffect(() => {
     loadLatest()
   }, [])
 
   async function loadLatest(){
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("records")
       .select("*")
       .eq("status", "published")
       .order("created_at", { ascending:false })
-      .limit(5)
+      .limit(3)
+
+    setLatest(data || [])
+  }
+
+  async function searchRecords(value:string){
+    setQuery(value)
+
+    if(value.trim().length < 2){
+      setResults([])
+      return
+    }
+
+    const q = value.trim()
+
+    const { data, error } = await supabase
+      .from("records")
+      .select("*")
+      .eq("status", "published")
+      .or(
+        `artist.ilike.%${q}%,side_a.ilike.%${q}%,side_b.ilike.%${q}%,label.ilike.%${q}%,producer.ilike.%${q}%,matrix_a.ilike.%${q}%,matrix_b.ilike.%${q}%,year.ilike.%${q}%`
+      )
+      .order("created_at", { ascending:false })
+      .limit(20)
 
     if(error){
       console.log(error)
       return
     }
 
-    setLatest(data || [])
+    setResults(data || [])
   }
 
   return <div className="box">
@@ -36,8 +61,33 @@ export default function Home(){
     <p>Every record added to the site can have side A and side B, label details, producer, matrix numbers, scans, one-minute audio previews, lyrics when available and a real description written by hand.</p>
 
     <h2>Search</h2>
-    <p className="small">Search box ready for the next version. It will search artist, title, label, producer and matrix.</p>
-    <input placeholder="Search the archive..." />
+    <input
+      placeholder="Search artist, title, label, producer, matrix, year..."
+      value={query}
+      onChange={(e) => searchRecords(e.target.value)}
+    />
+
+    {results.length > 0 && (
+      <div>
+        <h2>Search results</h2>
+        {results.map(r => (
+          <div className="card" key={r.id}>
+            <h3>
+              <Link href={`/records/${r.id}`}>
+                {r.artist || "Unknown Artist"} - {r.side_a || "Untitled"} / {r.side_b || "Untitled"}
+              </Link>
+            </h3>
+            <p className="meta">
+              {r.label || "Unknown label"} | {r.year || "Unknown year"} | Producer: {r.producer || "Unknown"}
+            </p>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {query.length >= 2 && results.length === 0 && (
+      <p className="small">No results found.</p>
+    )}
 
     <h2>Archive sections</h2>
     {categories.map(c => (
