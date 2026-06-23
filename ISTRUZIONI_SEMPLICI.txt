@@ -1,0 +1,23 @@
+JMA SETUP SEMPLICE
+
+1. Crea progetto Supabase.
+2. Vai in SQL Editor.
+3. Incolla supabase/schema.sql e premi Run.
+4. Vai in Storage e crea bucket pubblico chiamato record-files.
+5. Vai in Authentication e attiva Email confirmation.
+6. Copia Project URL e Anon Key.
+7. Nel progetto crea file .env.local copiando .env.example.
+8. Metti dentro URL e Anon Key.
+9. Apri terminale nella cartella.
+10. Scrivi npm install.
+11. Scrivi npm run dev.
+12. Apri http://localhost:3000.
+13. Registrati.
+14. Conferma email.
+15. In Supabase Table Editor, tabella profiles, cambia il tuo ruolo da visitor ad admin e can_add_records a true.
+16. Ora /admin funziona.
+17. /add-record funziona.
+18. Per metterlo online, caricalo su Vercel e metti le stesse variabili .env.
+
+Il sito nasce vuoto.
+I vinili li aggiungi tu manualmente dal sito.
